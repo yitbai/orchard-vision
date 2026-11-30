@@ -2,6 +2,8 @@
 
 > 2025 睿抗机器人开发者大赛（RAICOM）CAIR 工程竞技 · 智慧果园赛项 —— 视觉子系统
 > YOLOv5s + TensorRT · Jetson 边缘部署 · 10 类果实/路标 · 多进程共享内存分发
+>
+> 团队参赛作品。视觉模块基于队伍 **2024 版**代码迭代，本仓库是比赛结束后整理出的公开版本。
 
 ![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white)
 ![YOLOv5](https://img.shields.io/badge/Model-YOLOv5s-00BFFF)
@@ -27,7 +29,7 @@
 | 多快 | 单帧推理 + 后处理见 [§6 结果](#6-结果)，端到端流水线 `apps/pipeline_demo.py` |
 | 输出给谁 | 任务状态机：通过 **256 字节定长帧协议** 把类别 + 包围框交给控制进程 |
 
-> **边界说明**：本仓库只包含视觉部分。机械臂逆解、底盘运动学、ROS 节点、
+> **边界说明**：本项目为团队参赛作品，本仓库只包含其中的视觉部分。机械臂逆解、底盘运动学、ROS 节点、
 > 循线与 AprilTag 定位属于队伍软件栈的其他模块，未包含在内；
 > 它们与视觉模块的接口见 [`docs/robot-integration.md`](docs/robot-integration.md)。
 
@@ -115,39 +117,66 @@ python apps/detect_image.py --backend trt
 python tools/label_stats.py --root ../datasets/orchard --markdown
 ```
 
-> 原始数据集不随仓库分发（体积 + 比赛素材归属）。`assets/samples/` 里保留了一张
-> 带标注的样例图，用于说明标注格式和类别外观。
+> **原始数据集未保留**：比赛结束后设备归还，采集数据没有随项目留存，因此本仓库
+> **无法给出数据规模、类别分布与验证集指标**。这里只保留 1 张带标注的样例图
+> （`assets/samples/labels_preview.jpg`）和完整的标注规范与重建方法
+> （[`data/README.md`](data/README.md)），避免用"估计值"充数。
 
 ## 6. 结果
 
-### 检测精度
+权重随 [Releases · v1.0.0](https://github.com/yitbai/orchard-vision/releases/tag/v1.0.0)
+发布（`yolov5s_orchard.pt` / `yolov5s_orchard.onnx`），下面的数字都可以下载后复核。
 
-在测试集上运行：
+### 6.1 模型
+
+| 项 | 值 | 来源 |
+|---|---|---|
+| 结构 | YOLOv5s，213 层 | `best.pt` |
+| 参数量 | 7,037,095（7.04 M） | 加载 checkpoint 统计 |
+| 类别数 | 10 | checkpoint 内嵌 `names`，与 `data/labels.txt` 一致 |
+| 输出张量 | `(1, 25200, 15)` | ONNX 导出 |
+| 体积 | `.pt` 14.4 MB / `.onnx` 28.6 MB | —— |
+| 训练结束时 `best_fitness` | **0.689** | checkpoint 的 `best_fitness` 字段 |
+
+> YOLOv5 的 fitness = `0.1·mAP@0.5 + 0.9·mAP@0.5:0.95`。原始的 `results.csv`
+> 和验证集没有保留，所以**无法反推精确的 mAP50**——这里不填估算值。
+
+### 6.2 单张样例图的真实推理
+
+![推理结果](assets/samples/inference_result.jpg)
+
+把 `assets/samples/fruit_board.jpg` 喂给 `best.onnx`（ONNX Runtime，CPU）的结果：
+
+| 置信度阈值 | 检出 | 相对 10 个人工标注 |
+|---|---|---|
+| 0.75（部署配置） | 5 | 漏检 `mature_cherry` / `mature_lemon` / `T_cross_1` / `T_cross_3` |
+| 0.50 | 9 | 漏检 `T_cross_1`，`T_cross_3` 被判成 `T_cross_2` |
+
+**这是一张图，不是评测**，不能代表整体精度。它的价值在于证明权重可用、
+链路正确——letterbox → 推理 → 坐标还原 → 类内 NMS → 画框，
+其中后处理与 yolov5 官方 `non_max_suppression` 在样例图上 **9 个框逐框 IoU = 1.0000**
+完全一致（见 `tests/test_postprocess.py` 的坐标还原用例）。
+
+### 6.3 为什么没有 mAP / FPS 表
+
+比赛结束后设备已归还、数据集未留存，**无法再复现评测**。要补齐：
 
 ```bash
-python tools/eval.py --weights models/best.pt --data data/orchard.yaml --split test
+# 1) 按 data/README.md 的标注规范重建 ≥200 张测试集
+# 2) 评测
+python tools/eval.py --weights models/best.pt --data data/orchard.yaml \
+       --split test --out results/eval.md
+# 3) 在任意 Jetson 上测延迟（先锁频）
+sudo nvpmodel -m 0 && sudo jetson_clocks
+python tools/benchmark.py --backend trt --runs 200 --out results/bench.md
 ```
 
-结果写入 `results/eval.md`。**请以实际运行输出为准**，本仓库不预置任何
-未复现的数字（`results/` 目前只有说明文件）。
+### 6.4 已知问题
 
-### 推理性能
-
-```bash
-sudo nvpmodel -m 0 && sudo jetson_clocks      # 锁频，保证可复现
-python tools/benchmark.py --source assets/samples/fruit_board.jpg --backend trt --runs 200
-```
-
-输出 `results/bench.md`：平均/P50/P95 延迟与 FPS。
-
-### 端到端流水线
-
-```bash
-python apps/pipeline_demo.py --source 0 --backend trt --limit 100
-```
-
-会打印收到帧数、平均延迟、以及"帧头校验失败率"（应接近 0，用于验证
-sequence lock 在真实并发下没读到半帧）。
+* 部署阈值 `conf_thres = 0.75` 偏保守：样例图上 10 个目标只报 5 个。
+  比赛时宁可漏检也不愿误检——误检会让任务状态机去抓一个不存在的果实。
+* `T_cross_2` / `T_cross_3` 是同类白底圈号，小样本下容易互判。
+* 若重做：输入提到 960、给 T_cross 单独做增广、并加**时序投票**（连续 3 帧一致才上报）。
 
 ## 7. 训练与部署链路
 
@@ -192,17 +221,7 @@ orchard-vision/
 └── tools/                   # 数据统计、划分、训练评测、导出部署、benchmark
 ```
 
-## 9. 团队与分工
-
-本项目为 **2025 睿抗机器人开发者大赛（RAICOM）智慧果园赛项** 参赛作品，
-由团队共同完成。本仓库（视觉识别模块）的实现与整理由 **yitbai** 负责，
-包括：检测模型训练与调参、TensorRT 部署、ROI 策略、跨进程检测帧协议、
-多进程流水线编排。
-
-<!-- TODO(发布前填写)：队伍名称、其他成员与各自负责的模块（机械臂 / 底盘 /
-     循线 / 定位 / 任务状态机），让分工可核对。 -->
-
-## 10. 许可与致谢
+## 9. 许可与致谢
 
 * 本仓库代码以 [MIT](LICENSE) 发布，第三方组件的许可见
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

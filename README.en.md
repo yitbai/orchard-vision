@@ -2,6 +2,9 @@
 
 > Vision subsystem of our team's entry for the **2025 RAICOM "Smart Orchard"**
 > robotics competition. YOLOv5s + TensorRT on Jetson, 10 classes, 320×240 dual cameras.
+>
+> Team entry. The vision module was carried over and iterated from the team's **2024**
+> codebase; this repository is the cleaned-up public version, published after the event.
 
 ![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white)
 ![YOLOv5](https://img.shields.io/badge/Model-YOLOv5s-00BFFF)
@@ -50,6 +53,23 @@ python tools/build_engine.py --onnx models/yolov5s_orchard.onnx --fp16
 python apps/detect_image.py --backend trt
 ```
 
+## Weights & results
+
+Trained weights are on the [v1.0.0 release](https://github.com/yitbai/orchard-vision/releases/tag/v1.0.0)
+(`yolov5s_orchard.pt`, `yolov5s_orchard.onnx`) — nothing to retrain to check the numbers:
+
+| | |
+|---|---|
+| Architecture | YOLOv5s, 213 layers, **7.04 M** parameters, 10 classes |
+| Output | `(1, 25200, 15)` |
+| `best_fitness` at training end | **0.689** (`0.1·mAP@0.5 + 0.9·mAP@0.5:0.95`, from the checkpoint) |
+| Post-process parity | 9/9 boxes **IoU = 1.0000** vs. the reference `non_max_suppression` on the sample image |
+
+The competition dataset was **not retained** (the robot was returned at the end of the
+event), so there is deliberately **no mAP or FPS table** here — only what can be
+reproduced from the released checkpoint. `data/README.md` documents how to rebuild a
+dataset and `data/orchard.yaml` + `tools/eval.py` how to re-measure.
+
 ## What is inside
 
 ```
@@ -68,6 +88,8 @@ the reasoning behind the shared-memory design.
 This is the **vision module only**; the arm kinematics, chassis driver, lane
 following and ROS glue belong to the team's larger stack and are not published
 here. Reference integration sketch: [`examples/run_full_robot.py`](examples/run_full_robot.py).
+
+Team project: this repository contains the vision module only.
 
 MIT for this repository. Training uses [ultralytics/yolov5](https://github.com/ultralytics/yolov5)
 (GPL-3.0, not vendored). The TensorRT post-processing was inspired by

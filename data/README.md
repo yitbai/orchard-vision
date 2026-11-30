@@ -1,5 +1,23 @@
 # 数据集说明
 
+## 现状：原始数据未保留
+
+比赛结束后设备归还、采集数据未随项目留存。**本仓库不包含数据集**，也无法给出
+数据规模与分布。这里保留的是：类别定义、标注规范、目录约定，以及一张带标注的
+样例图（`assets/samples/labels_preview.jpg`），足够让第三方按同一标准重建。
+
+保留原始标注工具链的原因：`tools/split_dataset.py` 与 `tools/label_stats.py`
+在没有数据的情况下也能运行（用于验证目录约定），有数据后即可直接用。
+
+## 重建步骤（约 1~2 天）
+
+1. 用任意相机（或手机）拍摄仿真果实与标牌，**每类 ≥120 个实例**，
+   覆盖远/近、正/侧、强光/阴影、部分遮挡；
+2. LabelImg 标注，导出 YOLO 格式，`classes.txt` 顺序必须与 `data/labels.txt` 一致；
+3. `python tools/split_dataset.py --src ../raw --dst ../datasets/orchard`（按视频段划分，别按帧随机分）；
+4. `python tools/label_stats.py --root ../datasets/orchard --markdown` 检查类别均衡；
+5. `python tools/eval.py --weights models/best.pt --data data/orchard.yaml --split test`。
+
 ## 目录约定
 
 ```plain
