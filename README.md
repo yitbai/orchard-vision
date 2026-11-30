@@ -206,7 +206,8 @@ orchard-vision/
 
 ## 10. 许可与致谢
 
-* 本仓库代码以 [MIT](LICENSE) 发布。
+* 本仓库代码以 [MIT](LICENSE) 发布，第三方组件的许可见
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 * `src/orchard_vision/detector.py`、`postprocess.py` 的思路与部分实现参考了
   [tensorrtx](https://github.com/wang-xinyu/tensorrtx)（MIT），特此致谢。
 * 模型训练基于 [ultralytics/yolov5](https://github.com/ultralytics/yolov5)
