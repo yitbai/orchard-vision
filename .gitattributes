@@ -1,0 +1,16 @@
+# 统一换行，避免 Windows 队友提交 CRLF
+* text=auto eol=lf
+
+# 二进制与模型文件：用 Git LFS 管（真的需要提交时）
+*.pt   filter=lfs diff=lfs merge=lfs -text
+*.pth  filter=lfs diff=lfs merge=lfs -text
+*.onnx filter=lfs diff=lfs merge=lfs -text
+*.engine filter=lfs diff=lfs merge=lfs -text
+*.wts  filter=lfs diff=lfs merge=lfs -text
+
+# 图片按二进制处理
+*.jpg binary
+*.png binary
+
+# GitHub 语言统计：不把 notebook / 文档算进代码行数
+*.md linguist-documentation

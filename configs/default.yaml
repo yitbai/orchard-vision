@@ -1,0 +1,26 @@
+# ============================================================
+# orchard-vision 运行期配置
+# 路径相对于仓库根目录；也可用环境变量 ORCHARD_ROOT 指定根目录
+# ============================================================
+
+model:
+  # TensorRT 引擎（Jetson 上用 ``tools/build_engine.py`` 生成）
+  engine: models/yolov5s_orchard.engine
+  # ONNX 权重（普通 PC 上用，``tools/export_onnx.py`` 生成）
+  onnx: models/yolov5s_orchard.onnx
+  labels: data/labels.txt
+  input_size: 640
+  conf_thres: 0.75
+  iou_thres: 0.50
+
+camera:
+  source: 0          # 摄像头索引，或视频/图片路径
+  width: 320
+  height: 240
+
+# 检测 ROI：像素坐标 [x1, y1, x2, y2]，基于 320x240 画幅。
+# 画面其它区域会被置黑，抑制机械臂夹爪、托盘等干扰物被误检。
+roi:
+  mobile_left:  [[40, 40, 180, 180]]    # 机动位左视：树上有无果实
+  mobile_grab:  [[50, 20, 270, 240]]    # 机动位正视：定位待抓果实（含夹爪）
+  mobile_put:   [[0, 0, 320, 160]]      # 前往放置：屏蔽爪中果实

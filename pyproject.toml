@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orchard-vision"
+version = "1.0.0"
+description = "Real-time fruit & road-sign detection for an autonomous orchard-picking robot (YOLOv5s + TensorRT on Jetson)."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "yitbai" }]
+keywords = ["yolo", "tensorrt", "jetson", "robotics", "object-detection", "orchard", "raicom"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["numpy>=1.21", "opencv-python>=4.5", "pyyaml>=5.4"]
+
+[project.optional-dependencies]
+onnx = ["onnxruntime>=1.15"]
+dev = ["pytest>=7.0", "ruff>=0.4"]
+
+[project.urls]
+Homepage = "https://github.com/yitbai/orchard-vision"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py38"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E741"]

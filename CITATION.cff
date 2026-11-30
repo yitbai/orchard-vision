@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "如果本仓库对你的工作有帮助，请按以下格式引用。"
+title: "Orchard Vision: real-time fruit and road-sign detection for an autonomous orchard-picking robot"
+abstract: "Vision subsystem of a RAICOM 2025 Smart Orchard competition robot: YOLOv5s + TensorRT on Jetson, phase-aware ROI, and a lock-free 256-byte detection frame protocol for inter-process communication."
+authors:
+  - family-names: "yitbai"
+    given-names: ""
+    alias: "yitbai"
+version: 1.0.0
+date-released: 2025-10-31
+license: MIT
+repository-code: "https://github.com/yitbai/orchard-vision"
+keywords:
+  - object detection
+  - yolov5
+  - tensorrt
+  - jetson
+  - robotics
+  - smart agriculture

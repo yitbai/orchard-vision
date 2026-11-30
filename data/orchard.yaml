@@ -1,0 +1,19 @@
+# YOLOv5 数据集配置（供 tools/train.py / tools/eval.py 使用）
+# 目录约定见 data/README.md
+path: ../datasets/orchard          # 数据集根目录
+train: images/train
+val: images/val
+test: images/test
+
+nc: 10
+names:
+  0: rotten_lemon      # r_l   坏柠檬
+  1: rotten_cherry     # r_c   坏樱桃
+  2: immature_lemon    # im_l  生柠檬
+  3: immature_cherry   # im_c  生樱桃
+  4: mature_lemon      # m_l   熟柠檬
+  5: mature_cherry     # m_c   熟樱桃
+  6: end_of_road       # eor   车道尽头
+  7: T_cross_1         # T1    T 字路口 1
+  8: T_cross_2         # T2    T 字路口 2
+  9: T_cross_3         # T3    T 字路口 3

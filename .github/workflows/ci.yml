@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 安装依赖（opencv 需要 libGL）
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check .
+
+      - name: 单元测试
+        run: pytest -q
+
+      - name: 冒烟 —— 无权重链路
+        run: |
+          python apps/detect_image.py --mock --no-show --out /tmp/mock.jpg
+          python apps/pipeline_demo.py --mock --limit 5

@@ -1,0 +1,48 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.env
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---- 权重与模型（体积大，走 Releases / LFS）----
+models/*
+!models/README.md
+*.pt
+*.pth
+*.onnx
+*.engine
+*.wts
+*.plan
+*.trt
+
+# ---- 数据集（不随仓库分发）----
+datasets/
+data/raw/
+*.jpg
+*.jpeg
+*.png
+!assets/samples/*.jpg
+!docs/assets/*.png
+
+# ---- 运行产物 ----
+runs/
+results/*.md
+!results/README.md
+*.mp4
+*.avi
+*.log
+
+# ---- 编辑器 / 系统 ----
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,11 @@
+10
+rotten_lemon
+rotten_cherry
+immature_lemon
+immature_cherry
+mature_lemon
+mature_cherry
+end_of_road
+T_cross_1
+T_cross_2
+T_cross_3
