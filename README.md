@@ -7,9 +7,7 @@
 ![YOLOv5](https://img.shields.io/badge/Model-YOLOv5s-00BFFF)
 ![TensorRT](https://img.shields.io/badge/Deploy-TensorRT%20FP16-76B900?logo=nvidia&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
-<!-- 推上 GitHub 并跑通 Actions 后取消注释（把 yitbai/orchard-vision 换成你的仓库）
-![CI](https://github.com/yitbai/orchard-vision/actions/workflows/ci.yml/badge.svg)
--->
+[![CI](https://github.com/yitbai/orchard-vision/actions/workflows/ci.yml/badge.svg)](https://github.com/yitbai/orchard-vision/actions/workflows/ci.yml)
 
 ![标注样例](assets/samples/labels_preview.jpg)
 
